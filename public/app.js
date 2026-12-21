@@ -8,6 +8,7 @@ const state = {
   token: null,
   game: null,
   es: null,
+  pollInterval: null,
 
   // Landing UI state
   landingTab: 'hotseat', // 'hotseat' | 'create_room' | 'join_room'
@@ -78,43 +79,67 @@ function saveSession() {
   }));
 }
 
-function connectSSE(code) {
+function applyServerState(next, forceRender = false) {
+  if (!next) return;
+  const prev = state.game;
+  if (!forceRender && prev && prev.code === next.code && prev.version && next.version && next.version <= prev.version) {
+    return;
+  }
+  const prevPhase = prev && prev.phase;
+  const prevTurn = prev && prev.currentTurnIdx;
+  state.game = next;
+
+  if (next.phase === 'SQUAD_DRAFT') {
+    if (next.mode === 'hotseat' && prevTurn !== next.currentTurnIdx && next.currentTurnIdx !== null) {
+      state.viewingPlayerIdx = next.currentTurnIdx;
+      autoSelectDefaults();
+    } else if (prevPhase !== 'SQUAD_DRAFT') {
+      state.viewingPlayerIdx = next.mode === 'multiplayer' && state.playerIdx !== null ? state.playerIdx : (next.currentTurnIdx ?? 0);
+      autoSelectDefaults();
+    } else {
+      autoSelectDefaults();
+    }
+  }
+  if (next.phase === 'CAPTAIN_PICK' && prevPhase !== 'CAPTAIN_PICK') {
+    state.viewingPlayerIdx = next.mode === 'multiplayer' && state.playerIdx !== null ? state.playerIdx : 0;
+  }
+  if (prevPhase !== next.phase && next.phase !== 'REVEAL_SETUP') {
+    stopTimer();
+  }
+  render();
+}
+
+function stopSync() {
   if (state.es) {
     state.es.close();
     state.es = null;
   }
+  if (state.pollInterval) {
+    clearInterval(state.pollInterval);
+    state.pollInterval = null;
+  }
+}
+
+function connectSSE(code) {
+  stopSync();
   const tok = state.token ? `?token=${encodeURIComponent(state.token)}` : '';
   const es = new EventSource(`/api/rooms/${code}/events${tok}`);
   es.onmessage = ev => {
     try {
-      const next = JSON.parse(ev.data);
-      const prevPhase = state.game && state.game.phase;
-      const prevTurn = state.game && state.game.currentTurnIdx;
-      state.game = next;
-
-      // Auto-focus active player pitch on turn change in hotseat
-      if (next.phase === 'SQUAD_DRAFT') {
-        if (next.mode === 'hotseat' && prevTurn !== next.currentTurnIdx && next.currentTurnIdx !== null) {
-          state.viewingPlayerIdx = next.currentTurnIdx;
-          autoSelectDefaults();
-        } else if (prevPhase !== 'SQUAD_DRAFT') {
-          state.viewingPlayerIdx = next.mode === 'multiplayer' && state.playerIdx !== null ? state.playerIdx : (next.currentTurnIdx ?? 0);
-          autoSelectDefaults();
-        }
-      }
-      if (next.phase === 'CAPTAIN_PICK' && prevPhase !== 'CAPTAIN_PICK') {
-        state.viewingPlayerIdx = next.mode === 'multiplayer' && state.playerIdx !== null ? state.playerIdx : 0;
-      }
-      if (prevPhase !== next.phase && next.phase !== 'REVEAL_SETUP') {
-        stopTimer();
-      }
-      render();
+      applyServerState(JSON.parse(ev.data));
     } catch {}
   };
-  es.onerror = () => {
-    // Browser auto-reconnects SSE
-  };
+  es.onerror = () => {};
   state.es = es;
+
+  // Guaranteed real-time fallback polling (handles mobile networks & cloud proxies that buffer SSE!)
+  state.pollInterval = setInterval(async () => {
+    if (!state.roomCode || document.hidden) return;
+    try {
+      const res = await api(`/api/rooms/${state.roomCode}`);
+      if (res && res.state) applyServerState(res.state);
+    } catch {}
+  }, 1500);
 }
 
 function autoSelectDefaults() {
@@ -507,7 +532,8 @@ function bindWaitingRoom() {
     startBtn.onclick = async () => {
       startBtn.disabled = true;
       try {
-        await api(`/api/rooms/${g.code}/start`, { method: 'POST', body: {} });
+        const res = await api(`/api/rooms/${g.code}/start`, { method: 'POST', body: {} });
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
         startBtn.disabled = false;
@@ -696,12 +722,13 @@ function bindClubDraft() {
       const club = JSON.parse(btn.dataset.club);
       btn.disabled = true;
       try {
-        await api(`/api/rooms/${g.code}/pick-club`, {
+        const res = await api(`/api/rooms/${g.code}/pick-club`, {
           method: 'POST',
           body: { playerIdx: g.currentTurnIdx, club },
         });
         state.clubQuery = '';
         state.clubResults = [];
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
         btn.disabled = false;
@@ -785,7 +812,8 @@ function bindRevealSetup() {
     e.target.disabled = true;
     stopTimer();
     try {
-      await api(`/api/rooms/${g.code}/proceed-setup`, { method: 'POST', body: {} });
+      const res = await api(`/api/rooms/${g.code}/proceed-setup`, { method: 'POST', body: {} });
+      applyServerState(res.state, true);
     } catch (err) {
       showToast(err.message, 'error');
       e.target.disabled = false;
@@ -834,10 +862,11 @@ function bindErasePhase() {
     btn.onclick = async () => {
       btn.disabled = true;
       try {
-        await api(`/api/rooms/${g.code}/erase-club`, {
+        const res = await api(`/api/rooms/${g.code}/erase-club`, {
           method: 'POST',
           body: { playerIdx: g.currentTurnIdx, targetIdx: g.eraseTargetIdx, clubId: btn.dataset.eraseId },
         });
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
         btn.disabled = false;
@@ -1127,10 +1156,11 @@ function bindSquadDraft() {
     btn.onclick = async () => {
       btn.disabled = true;
       try {
-        await api(`/api/rooms/${g.code}/vote-consensus`, {
+        const res = await api(`/api/rooms/${g.code}/vote-consensus`, {
           method: 'POST',
           body: { voterIdx: Number(btn.dataset.voteIdx), decision: btn.dataset.vote },
         });
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
         btn.disabled = false;
@@ -1200,14 +1230,15 @@ function bindSquadDraft() {
         });
         state.playerQuery = '';
         state.playerResults = [];
+        state.submittingPick = false;
         if (res.status === 'needs_consensus') {
           showToast('⚖️ Sınırda seçim! Masa Kararı (2/3 oy) açıldı.', 'info');
         } else {
           showToast('✅ Futbolcu doğrulandı ve kadroya eklendi!', 'success');
         }
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
-      } finally {
         state.submittingPick = false;
         render();
       }
@@ -1265,15 +1296,15 @@ function bindCaptainPick() {
       const pk = p.squad[slotId];
       if (!pk) return;
       try {
-        await api(`/api/rooms/${g.code}/pick-captain`, {
+        const res = await api(`/api/rooms/${g.code}/pick-captain`, {
           method: 'POST',
           body: { playerIdx: ownerIdx, slotId },
         });
-        // In hotseat, automatically switch to next unlocked player
         if (g.mode === 'hotseat') {
-          const nextIdx = g.players.findIndex((pl, i) => i !== ownerIdx && !pl.captainLocked);
+          const nextIdx = res.state.players.findIndex((pl, i) => i !== ownerIdx && !pl.captainLocked);
           if (nextIdx !== -1) state.viewingPlayerIdx = nextIdx;
         }
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
       }
@@ -1439,7 +1470,8 @@ function bindScoreReveal() {
     nextBtn.onclick = async () => {
       nextBtn.disabled = true;
       try {
-        await api(`/api/rooms/${g.code}/reveal`, { method: 'POST', body: { revealAll: false } });
+        const res = await api(`/api/rooms/${g.code}/reveal`, { method: 'POST', body: { revealAll: false } });
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
         nextBtn.disabled = false;
@@ -1451,7 +1483,8 @@ function bindScoreReveal() {
     allBtn.onclick = async () => {
       allBtn.disabled = true;
       try {
-        await api(`/api/rooms/${g.code}/reveal`, { method: 'POST', body: { revealAll: true } });
+        const res = await api(`/api/rooms/${g.code}/reveal`, { method: 'POST', body: { revealAll: true } });
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
         allBtn.disabled = false;
@@ -1463,13 +1496,14 @@ function bindScoreReveal() {
     rematchBtn.onclick = async () => {
       rematchBtn.disabled = true;
       try {
-        await api(`/api/rooms/${g.code}/rematch`, { method: 'POST', body: {} });
+        const res = await api(`/api/rooms/${g.code}/rematch`, { method: 'POST', body: {} });
         state.selectedSlotId = null;
         state.selectedClubId = null;
         state.clubQuery = '';
         state.clubResults = [];
         state.playerQuery = '';
         state.playerResults = [];
+        applyServerState(res.state, true);
       } catch (e) {
         showToast(e.message, 'error');
         rematchBtn.disabled = false;
@@ -1496,8 +1530,7 @@ function bindScoreReveal() {
 function bindGlobalControls() {
   $('#btnHome').onclick = () => {
     if (state.game && !confirm('Ana ekrana dönmek istiyor musun? (Oda koduyla tekrar bağlanabilirsin)')) return;
-    if (state.es) state.es.close();
-    state.es = null;
+    stopSync();
     state.game = null;
     state.roomCode = null;
     state.playerIdx = null;
@@ -1515,7 +1548,8 @@ function bindGlobalControls() {
   $('#btnUndo').onclick = async () => {
     if (!state.game) return;
     try {
-      await api(`/api/rooms/${state.game.code}/undo`, { method: 'POST', body: {} });
+      const res = await api(`/api/rooms/${state.game.code}/undo`, { method: 'POST', body: {} });
+      applyServerState(res.state, true);
     } catch (e) {
       showToast(e.message, 'error');
     }
@@ -1532,7 +1566,7 @@ function bindGlobalControls() {
     if (!state.overrideTarget || !state.game) return;
     const val = $('#overrideInput').value;
     try {
-      await api(`/api/rooms/${state.game.code}/override-stat`, {
+      const res = await api(`/api/rooms/${state.game.code}/override-stat`, {
         method: 'POST',
         body: {
           playerIdx: state.overrideTarget.playerIdx,
@@ -1541,6 +1575,7 @@ function bindGlobalControls() {
         },
       });
       closeOverride();
+      applyServerState(res.state, true);
       showToast('İstatistik güncellendi!', 'success');
     } catch (e) {
       showToast(e.message, 'error');
