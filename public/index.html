@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KADRO KURMA · 3 Kişilik Adminsiz Stüdyo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Top Broadcast Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand" id="btnHome" title="Ana Ekrana Dön">
+        <span class="brand-badge">⚽</span>
+        <div>
+          <div class="brand-title">KADRO KURMA <span class="brand-tag">3P</span></div>
+          <div class="brand-sub">ADMİNSİZ · CANLI TRANSFERMARKT HAKEMLİĞİ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center" id="topbarStatus"></div>
+
+    <div class="topbar-right">
+      <div class="room-pill hidden" id="roomCodePill" title="Oda kodunu / linkini kopyala">
+        <span class="pill-dot"></span>
+        <span id="roomCodeText">----</span>
+      </div>
+      <button class="btn btn-ghost btn-sm hidden" id="btnUndo" title="Son hamleyi geri al">↩️ Geri Al</button>
+      <button class="btn btn-ghost btn-sm" id="btnRules">📖 Kurallar</button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="app-shell" id="app"></main>
+
+  <!-- Toast Notification -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop hidden" id="rulesModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📖 Kadro Kurma (3 Kişi · Adminsiz) Kuralları</h2>
+        <button class="icon-btn" id="closeRulesModal">✕</button>
+      </div>
+      <div class="modal-body rules-content">
+        <p>De Marke'nin güncel <strong>Kadro Kurma (#15–#26)</strong> formatı, 3 arkadaşın moderatör/admin olmadan oynayabilmesi için canlı <strong>Transfermarkt</strong> hakemliğiyle uyarlandı:</p>
+        <ol>
+          <li><strong>Ortak Kulüp &amp; Kural:</strong> Sistem gizli bir senaryo hazırlar ve sadece <strong>1 Ortak Kulüp</strong> ile kulüp seçim kuralını açıklar. <em>Diziliş ve istatistik sorusu kulüpler bitene kadar GİZLİ kalır!</em></li>
+          <li><strong>3 Kişilik Adil Snake Draft:</strong> 3 oyuncu rastgele kura sırasıyla <strong>5'er kişisel kulüp</strong> seçer (Silgi Modu açıksa 6 kulüp). Aynı kulüp veya Ortak Kulüp iki kez seçilemez.</li>
+          <li><strong>Büyük Sürpriz Açılış:</strong> Kulüpler kilitlenince <strong>Diziliş</strong>, <strong>Dönem Şartı</strong> (All-Time / Güncel 25-26 / Emekli) ve <strong>İstatistik Sorusu</strong> açıklanır!</li>
+          <li><strong>İlk 11 Kurma (33 Seçim):</strong> Her oyuncu <strong>Ortak Kulüpten 1</strong>, kendi <strong>5 kulübünden 2'şer</strong> futbolcu (toplam 11) seçer. <strong>Aynı futbolcuyu iki kişi seçemez!</strong></li>
+          <li><strong>Otomatik Transfermarkt Hakemi:</strong> Seçtiğiniz futbolcunun o kulüpte oynayıp oynamadığı, dönem şartı ve mevki uyumu canlı doğrulanır. Sınırda bir mevki/eski kulüp durumu olursa <strong>Masa Kararı (2/3 Oy)</strong> açılır!</li>
+          <li><strong>Kaptan Seçimi (×2):</strong> 11'ler dolunca, puanlar hâlâ gizliyken herkes kendi kadrosundan <strong>1 Kaptan</strong> seçer. Kaptanın puanı <strong>2 ile çarpılır!</strong></li>
+          <li><strong>Stüdyo Puan Açıklaması:</strong> Puanlar mevki mevki (Kaleci → Savunma → Orta Saha → Hücum) açıklanır, <strong>Kaptanlar (×2) en sona</strong> bırakılır! En yüksek toplam puanı alan kazanır.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Override Stat Modal -->
+  <div class="modal-backdrop hidden" id="overrideModal">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>⚖️ Masa İstatistik Düzeltmesi</h3>
+        <button class="icon-btn" id="closeOverrideModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="overrideInfo" class="muted"></p>
+        <label class="field-label" for="overrideInput">Yeni Ham Puan (Kaptan ise ×2 otomatik uygulanır)</label>
+        <input type="number" step="0.1" id="overrideInput" class="input" />
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelOverrideBtn">Vazgeç</button>
+          <button class="btn btn-primary" id="saveOverrideBtn">Güncelle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

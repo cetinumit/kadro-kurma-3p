@@ -1,0 +1,9 @@
+{
+  "name": "kadro-kurma-3p",
+  "version": "1.0.0",
+  "description": "3 Kişilik Adminsiz Kadro Kurma Oyunu (De Marke Güncel Format + Canlı Transfermarkt Hakemliği)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

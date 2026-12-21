@@ -1,0 +1,776 @@
+{
+  "CL_2025": [
+    {
+      "id": "281",
+      "name": "Manchester City",
+      "shortName": "Man City",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/281.png"
+    },
+    {
+      "id": "418",
+      "name": "Real Madrid",
+      "shortName": "Real Madrid",
+      "countryId": 157,
+      "leagueId": "ES1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/418.png"
+    },
+    {
+      "id": "583",
+      "name": "Paris Saint-Germain",
+      "shortName": "PSG",
+      "countryId": 50,
+      "leagueId": "FR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/583.png"
+    },
+    {
+      "id": "131",
+      "name": "FC Barcelona",
+      "shortName": "Barcelona",
+      "countryId": 157,
+      "leagueId": "ES1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/131.png"
+    },
+    {
+      "id": "11",
+      "name": "Arsenal FC",
+      "shortName": "Arsenal",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/11.png"
+    },
+    {
+      "id": "31",
+      "name": "Liverpool FC",
+      "shortName": "Liverpool",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/31.png"
+    },
+    {
+      "id": "631",
+      "name": "Chelsea FC",
+      "shortName": "Chelsea",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/631.png"
+    },
+    {
+      "id": "27",
+      "name": "FC Bayern Munich",
+      "shortName": "FC Bayern",
+      "countryId": 40,
+      "leagueId": "L1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/27.png"
+    },
+    {
+      "id": "148",
+      "name": "Tottenham Hotspur",
+      "shortName": "Tottenham",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/148.png"
+    },
+    {
+      "id": "46",
+      "name": "Inter Milan",
+      "shortName": "Inter",
+      "countryId": 75,
+      "leagueId": "IT1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/46.png"
+    },
+    {
+      "id": "13",
+      "name": "Atlético de Madrid",
+      "shortName": "Atlético",
+      "countryId": 157,
+      "leagueId": "ES1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/13.png"
+    },
+    {
+      "id": "762",
+      "name": "Newcastle United",
+      "shortName": "Newcastle",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/762.png"
+    },
+    {
+      "id": "16",
+      "name": "Borussia Dortmund",
+      "shortName": "Dortmund",
+      "countryId": 40,
+      "leagueId": "L1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/16.png"
+    },
+    {
+      "id": "506",
+      "name": "Juventus FC",
+      "shortName": "Juventus",
+      "countryId": 75,
+      "leagueId": "IT1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/506.png"
+    },
+    {
+      "id": "15",
+      "name": "Bayer 04 Leverkusen",
+      "shortName": "Leverkusen",
+      "countryId": 40,
+      "leagueId": "L1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/15.png"
+    },
+    {
+      "id": "800",
+      "name": "Atalanta BC",
+      "shortName": "Atalanta",
+      "countryId": 75,
+      "leagueId": "IT1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/800.png"
+    },
+    {
+      "id": "294",
+      "name": "SL Benfica",
+      "shortName": "Benfica",
+      "countryId": 136,
+      "leagueId": "PO1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/294.png"
+    },
+    {
+      "id": "336",
+      "name": "Sporting CP",
+      "shortName": "Sporting",
+      "countryId": 136,
+      "leagueId": "PO1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/336.png"
+    },
+    {
+      "id": "6195",
+      "name": "SSC Napoli",
+      "shortName": "Napoli",
+      "countryId": 75,
+      "leagueId": "IT1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/6195.png"
+    },
+    {
+      "id": "1050",
+      "name": "Villarreal CF",
+      "shortName": "Villarreal",
+      "countryId": 157,
+      "leagueId": "ES1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1050.png"
+    },
+    {
+      "id": "141",
+      "name": "Galatasaray",
+      "shortName": "Galatasaray",
+      "countryId": 174,
+      "leagueId": "TR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/141.png"
+    },
+    {
+      "id": "162",
+      "name": "AS Monaco",
+      "shortName": "Monaco",
+      "countryId": 113,
+      "leagueId": "FR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/162.png"
+    },
+    {
+      "id": "383",
+      "name": "PSV Eindhoven",
+      "shortName": "PSV",
+      "countryId": 122,
+      "leagueId": "NL1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/383.png"
+    },
+    {
+      "id": "24",
+      "name": "Eintracht Frankfurt",
+      "shortName": "Frankfurt",
+      "countryId": 40,
+      "leagueId": "L1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/24.png"
+    },
+    {
+      "id": "2282",
+      "name": "Club Brugge KV",
+      "shortName": "Club Brugge",
+      "countryId": 19,
+      "leagueId": "BE1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/2282.png"
+    },
+    {
+      "id": "610",
+      "name": "Ajax Amsterdam",
+      "shortName": "Ajax",
+      "countryId": 122,
+      "leagueId": "NL1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/610.png"
+    },
+    {
+      "id": "621",
+      "name": "Athletic Bilbao",
+      "shortName": "Athletic Club",
+      "countryId": 157,
+      "leagueId": "ES1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/621.png"
+    },
+    {
+      "id": "244",
+      "name": "Olympique Marseille",
+      "shortName": "Marseille",
+      "countryId": 50,
+      "leagueId": "FR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/244.png"
+    },
+    {
+      "id": "683",
+      "name": "Olympiacos Piraeus",
+      "shortName": "Olympiacos",
+      "countryId": 56,
+      "leagueId": "GR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/683.png"
+    },
+    {
+      "id": "3948",
+      "name": "Union Saint-Gilloise",
+      "shortName": "Union SG",
+      "countryId": 19,
+      "leagueId": "BE1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/3948.png"
+    },
+    {
+      "id": "62",
+      "name": "SK Slavia Prague",
+      "shortName": "Slavia Prague",
+      "countryId": 172,
+      "leagueId": "TS1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/62.png"
+    },
+    {
+      "id": "501",
+      "name": "FK Bodø/Glimt",
+      "shortName": "Bodø/Glimt",
+      "countryId": 125,
+      "leagueId": "NO1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/501.png"
+    },
+    {
+      "id": "190",
+      "name": "FC Copenhagen",
+      "shortName": "Copenhagen",
+      "countryId": 39,
+      "leagueId": "DK1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/190.png"
+    },
+    {
+      "id": "45457",
+      "name": "Pafos FC",
+      "shortName": "Pafos",
+      "countryId": 188,
+      "leagueId": "ZYP1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/45457.png"
+    },
+    {
+      "id": "10625",
+      "name": "Qarabağ FK",
+      "shortName": "Qarabağ",
+      "countryId": 13,
+      "leagueId": "AZ1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/10625.png"
+    },
+    {
+      "id": "10482",
+      "name": "Kairat Almaty",
+      "shortName": "Kairat Almaty",
+      "countryId": 81,
+      "leagueId": "KAS1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/10482.png"
+    }
+  ],
+  "EL_2025": [
+    {
+      "id": "405",
+      "name": "Aston Villa",
+      "shortName": "Aston Villa",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/405.png"
+    },
+    {
+      "id": "703",
+      "name": "Nottingham Forest",
+      "shortName": "Nott'm Forest",
+      "countryId": 189,
+      "leagueId": "GB1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/703.png"
+    },
+    {
+      "id": "12",
+      "name": "AS Roma",
+      "shortName": "Roma",
+      "countryId": 75,
+      "leagueId": "IT1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/12.png"
+    },
+    {
+      "id": "720",
+      "name": "FC Porto",
+      "shortName": "Porto",
+      "countryId": 136,
+      "leagueId": "PO1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/720.png"
+    },
+    {
+      "id": "79",
+      "name": "VfB Stuttgart",
+      "shortName": "Stuttgart",
+      "countryId": 40,
+      "leagueId": "L1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/79.png"
+    },
+    {
+      "id": "1041",
+      "name": "Olympique Lyon",
+      "shortName": "Lyon",
+      "countryId": 50,
+      "leagueId": "FR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1041.png"
+    },
+    {
+      "id": "1082",
+      "name": "LOSC Lille",
+      "shortName": "Lille",
+      "countryId": 50,
+      "leagueId": "FR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1082.png"
+    },
+    {
+      "id": "150",
+      "name": "Real Betis Balompié",
+      "shortName": "Real Betis",
+      "countryId": 157,
+      "leagueId": "ES1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/150.png"
+    },
+    {
+      "id": "36",
+      "name": "Fenerbahce",
+      "shortName": "Fenerbahçe",
+      "countryId": 174,
+      "leagueId": "TR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/36.png"
+    },
+    {
+      "id": "60",
+      "name": "SC Freiburg",
+      "shortName": "Freiburg",
+      "countryId": 40,
+      "leagueId": "L1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/60.png"
+    },
+    {
+      "id": "234",
+      "name": "Feyenoord Rotterdam",
+      "shortName": "Feyenoord",
+      "countryId": 122,
+      "leagueId": "NL1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/234.png"
+    },
+    {
+      "id": "1025",
+      "name": "Bologna FC 1909",
+      "shortName": "Bologna",
+      "countryId": 75,
+      "leagueId": "IT1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1025.png"
+    },
+    {
+      "id": "940",
+      "name": "Celta de Vigo",
+      "shortName": "Celta",
+      "countryId": 157,
+      "leagueId": "ES1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/940.png"
+    },
+    {
+      "id": "417",
+      "name": "OGC Nice",
+      "shortName": "Nice",
+      "countryId": 50,
+      "leagueId": "FR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/417.png"
+    },
+    {
+      "id": "124",
+      "name": "Rangers FC",
+      "shortName": "Rangers",
+      "countryId": 190,
+      "leagueId": "SC1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/124.png"
+    },
+    {
+      "id": "1075",
+      "name": "SC Braga",
+      "shortName": "Braga",
+      "countryId": 136,
+      "leagueId": "PO1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1075.png"
+    },
+    {
+      "id": "409",
+      "name": "Red Bull Salzburg",
+      "shortName": "Salzburg",
+      "countryId": 127,
+      "leagueId": "A1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/409.png"
+    },
+    {
+      "id": "371",
+      "name": "Celtic FC",
+      "shortName": "Celtic",
+      "countryId": 190,
+      "leagueId": "SC1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/371.png"
+    },
+    {
+      "id": "1184",
+      "name": "KRC Genk",
+      "shortName": "Genk",
+      "countryId": 19,
+      "leagueId": "BE1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1184.png"
+    },
+    {
+      "id": "265",
+      "name": "Panathinaikos",
+      "shortName": "Panathinaikos",
+      "countryId": 56,
+      "leagueId": "GR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/265.png"
+    },
+    {
+      "id": "1091",
+      "name": "PAOK Thessaloniki",
+      "shortName": "PAOK",
+      "countryId": 56,
+      "leagueId": "GR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1091.png"
+    },
+    {
+      "id": "159",
+      "name": "Red Star Belgrade",
+      "shortName": "Red Star",
+      "countryId": 215,
+      "leagueId": "SER1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/159.png"
+    },
+    {
+      "id": "122",
+      "name": "SK Sturm Graz",
+      "shortName": "Sturm Graz",
+      "countryId": 127,
+      "leagueId": "A1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/122.png"
+    },
+    {
+      "id": "865",
+      "name": "FC Midtjylland",
+      "shortName": "Midtjylland",
+      "countryId": 39,
+      "leagueId": "DK1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/865.png"
+    },
+    {
+      "id": "419",
+      "name": "GNK Dinamo Zagreb",
+      "shortName": "GNK Dinamo",
+      "countryId": 37,
+      "leagueId": "KR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/419.png"
+    },
+    {
+      "id": "452",
+      "name": "BSC Young Boys",
+      "shortName": "Young Boys",
+      "countryId": 148,
+      "leagueId": "C1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/452.png"
+    },
+    {
+      "id": "200",
+      "name": "FC Utrecht",
+      "shortName": "Utrecht",
+      "countryId": 122,
+      "leagueId": "NL1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/200.png"
+    },
+    {
+      "id": "941",
+      "name": "FC Viktoria Plzen",
+      "shortName": "Viktoria Plzeň",
+      "countryId": 172,
+      "leagueId": "TS1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/941.png"
+    },
+    {
+      "id": "26",
+      "name": "FC Basel 1893",
+      "shortName": "Basel",
+      "countryId": 148,
+      "leagueId": "C1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/26.png"
+    },
+    {
+      "id": "31614",
+      "name": "Ludogorets Razgrad",
+      "shortName": "Ludogorets",
+      "countryId": 28,
+      "leagueId": "BU1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/31614.png"
+    },
+    {
+      "id": "279",
+      "name": "Ferencvárosi TC",
+      "shortName": "Ferencváros",
+      "countryId": 178,
+      "leagueId": "UNG1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/279.png"
+    },
+    {
+      "id": "496",
+      "name": "Malmö FF",
+      "shortName": "Malmö",
+      "countryId": 147,
+      "leagueId": "SE1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/496.png"
+    },
+    {
+      "id": "119",
+      "name": "Maccabi Tel Aviv",
+      "shortName": "M. Tel Aviv",
+      "countryId": 74,
+      "leagueId": "ISR1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/119.png"
+    },
+    {
+      "id": "1100",
+      "name": "SK Brann",
+      "shortName": "Brann",
+      "countryId": 125,
+      "leagueId": "NO1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1100.png"
+    },
+    {
+      "id": "1435",
+      "name": "Go Ahead Eagles",
+      "shortName": "Go Ahead Eagles",
+      "countryId": 122,
+      "leagueId": "NL1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1435.png"
+    },
+    {
+      "id": "301",
+      "name": "FCSB",
+      "shortName": "FCSB",
+      "countryId": 140,
+      "leagueId": "RO1",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/301.png"
+    }
+  ],
+  "TR1_2025": [
+    {
+      "id": "141",
+      "name": "Galatasaray SK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/141.png"
+    },
+    {
+      "id": "36",
+      "name": "Fenerbahçe SK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/36.png"
+    },
+    {
+      "id": "114",
+      "name": "Beşiktaş JK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/114.png"
+    },
+    {
+      "id": "449",
+      "name": "Trabzonspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/449.png"
+    },
+    {
+      "id": "1467",
+      "name": "Göztepe",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/1467.png"
+    },
+    {
+      "id": "6890",
+      "name": "İstanbul Başakşehir FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/6890.png"
+    },
+    {
+      "id": "152",
+      "name": "Samsunspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/152.png"
+    },
+    {
+      "id": "126",
+      "name": "Çaykur Rizespor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/126.png"
+    },
+    {
+      "id": "2293",
+      "name": "Konyaspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/2293.png"
+    },
+    {
+      "id": "11282",
+      "name": "Alanyaspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/11282.png"
+    },
+    {
+      "id": "7160",
+      "name": "Eyüpspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/7160.png"
+    },
+    {
+      "id": "10484",
+      "name": "Kasımpaşa",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/10484.png"
+    },
+    {
+      "id": "2832",
+      "name": "Gaziantep FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/2832.png"
+    },
+    {
+      "id": "3205",
+      "name": "Kayserispor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/3205.png"
+    },
+    {
+      "id": "120",
+      "name": "Kocaelispor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/120.png"
+    },
+    {
+      "id": "820",
+      "name": "Gençlerbirliği SK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/820.png"
+    },
+    {
+      "id": "589",
+      "name": "Antalyaspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/589.png"
+    },
+    {
+      "id": "6646",
+      "name": "Fatih Karagümrük",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/6646.png"
+    }
+  ],
+  "TR2_2025": [
+    {
+      "id": "44006",
+      "name": "Bodrum FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/44006.png"
+    },
+    {
+      "id": "2381",
+      "name": "Sivasspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/2381.png"
+    },
+    {
+      "id": "74664",
+      "name": "Iğdır FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/74664.png"
+    },
+    {
+      "id": "39722",
+      "name": "Erzurumspor FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/39722.png"
+    },
+    {
+      "id": "3173",
+      "name": "Van Spor FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/3173.png"
+    },
+    {
+      "id": "12382",
+      "name": "Amed SK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/12382.png"
+    },
+    {
+      "id": "48913",
+      "name": "Manisa FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/48913.png"
+    },
+    {
+      "id": "924",
+      "name": "İstanbulspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/924.png"
+    },
+    {
+      "id": "2463",
+      "name": "Sakaryaspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/2463.png"
+    },
+    {
+      "id": "37951",
+      "name": "Çorum FK",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/37951.png"
+    },
+    {
+      "id": "3209",
+      "name": "Pendikspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/3209.png"
+    },
+    {
+      "id": "50845",
+      "name": "Serik Spor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/50845.png"
+    },
+    {
+      "id": "3207",
+      "name": "Boluspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/3207.png"
+    },
+    {
+      "id": "45269",
+      "name": "Esenler Erokspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/45269.png"
+    },
+    {
+      "id": "518",
+      "name": "Sarıyerspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/518.png"
+    },
+    {
+      "id": "7775",
+      "name": "Hatayspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/7775.png"
+    },
+    {
+      "id": "20760",
+      "name": "Bandırma Spor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/20760.png"
+    },
+    {
+      "id": "24245",
+      "name": "Ümraniyespor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/24245.png"
+    },
+    {
+      "id": "12388",
+      "name": "Ankara Keçiörengücü",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/12388.png"
+    },
+    {
+      "id": "3840",
+      "name": "Adana Demirspor",
+      "logo": "https://img.a.transfermarkt.technology/wappen/medium/3840.png"
+    }
+  ]
+}

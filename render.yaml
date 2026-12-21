@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: kadro-kurma-3p
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/meta
+    envVars:
+      - key: NODE_ENV
+        value: production
