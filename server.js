@@ -6,7 +6,7 @@ const os = require('os');
 const { URL } = require('url');
 
 const { FORMATIONS, SCENARIOS, COMP_DATA } = require('./lib/scenarios');
-const { searchClubs, searchPlayers } = require('./lib/transfermarkt');
+const { searchClubs, searchPlayers, diagTransfermarkt } = require('./lib/transfermarkt');
 const engine = require('./lib/gameEngine');
 
 const PORT = Number(process.env.PORT || 3456);
@@ -93,6 +93,10 @@ const server = http.createServer(async (req, res) => {
         lanUrls: getLanIps().map(ip => `http://${ip}:${PORT}`),
         port: PORT,
       });
+    }
+
+    if (pathname === '/api/diag' && req.method === 'GET') {
+      return sendJson(res, 200, await diagTransfermarkt());
     }
 
     if (pathname === '/api/search/clubs' && req.method === 'GET') {
