@@ -1125,6 +1125,27 @@ body {
   .players-grid-3, .options-grid, .mode-tabs, .reveal-cards-row {
     grid-template-columns: 1fr;
   }
-  .pitch-slot { width: 88px; }
+  .pitch-slot { width: 84px; }
   .slot-circle { width: 46px; height: 46px; }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  .brand-sub { display: none; }
+  .app-shell { padding: 12px 10px 40px; }
+  .card { padding: 14px; }
+  .input, .select { font-size: 16px; } /* prevents iOS Safari auto-zoom */
+  .pitch { aspect-ratio: 10 / 13.5; border-radius: 14px; }
+  .pitch-slot { width: 66px; }
+  .slot-circle { width: 40px; height: 40px; font-size: 0.68rem; }
+  .slot-club-mini { width: 18px; height: 18px; right: -4px; bottom: -3px; }
+  .slot-name-tag { font-size: 0.64rem; max-width: 68px; padding: 1px 4px; }
+  .quota-grid { grid-template-columns: 1fr; }
+  .player-tabs { gap: 5px; }
+  .player-tab { padding: 8px 6px; font-size: 0.8rem; flex-direction: column; gap: 2px; }
+  .consensus-votes { grid-template-columns: 1fr; }
+  .big-code { font-size: 2.5rem; }
 }
