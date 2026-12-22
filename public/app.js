@@ -12,6 +12,9 @@ const state = {
 
   // Landing UI state
   landingTab: 'hotseat', // 'hotseat' | 'create_room' | 'join_room'
+  landingPlayerCount: 3, // 2..5
+  landingNames: ['Ege', 'Kaan', 'Bahadır', 'Orhan', 'Fatih'],
+  landingCoaches: ['', '', '', '', ''],
 
   // Club Draft local search
   clubQuery: '',
@@ -35,7 +38,7 @@ const state = {
   overrideTarget: null,
 };
 
-const PLAYER_COLORS = ['#38bdf8', '#fb7185', '#a78bfa'];
+const PLAYER_COLORS = ['#38bdf8', '#fb7185', '#a78bfa', '#fbbf24', '#34d399'];
 
 function escapeHtml(s) {
   return String(s ?? '')
@@ -219,13 +222,16 @@ function renderTopbar() {
   const pill = $('#roomCodePill');
   const undoBtn = $('#btnUndo');
 
+  const tagEl = $('#brandTag');
   if (!g) {
+    if (tagEl) tagEl.textContent = '2–5P';
     statusEl.innerHTML = '';
     pill.classList.add('hidden');
     undoBtn.classList.add('hidden');
     return;
   }
 
+  if (tagEl) tagEl.textContent = `${g.playerCount || g.players.length}P`;
   pill.classList.remove('hidden');
   $('#roomCodeText').textContent = `ODA: ${g.code}`;
   undoBtn.classList.toggle('hidden', !g.canUndo);
@@ -296,17 +302,18 @@ function renderLanding() {
   const params = new URLSearchParams(location.search);
   const urlRoom = params.get('room') || '';
 
+  const n = state.landingPlayerCount;
   return `
     <section class="hero">
-      <div class="hero-kicker">⚽ DE MARKE GÜNCEL FORMAT (#15–#26) · 3 KİŞİLİK ADMİNSİZ</div>
-      <h1>3 Arkadaş, Sıfır Admin,<br/><span>Canlı Transfermarkt Hakemliği!</span></h1>
+      <div class="hero-kicker">⚽ DE MARKE GÜNCEL FORMAT (#15–#26) · 2–5 KİŞİLİK ADMİNSİZ</div>
+      <h1>2–5 Arkadaş, Sıfır Admin,<br/><span>Canlı Transfermarkt Hakemliği!</span></h1>
       <p>Ortak kulübü gör, 5'er kulübü snake draft ile kap, diziliş ve istatistik sorusu sonradan patlasın. Kaptanını seç (×2), puanlar stüdyo heyecanıyla tek tek açılsın!</p>
     </section>
 
     <div class="mode-tabs">
       <button class="mode-tab ${state.landingTab === 'hotseat' ? 'active' : ''}" data-tab="hotseat">
         <span class="mode-tab-icon">🖥️</span>
-        <div class="mode-tab-title">Tek Ekran (3 Kişi)</div>
+        <div class="mode-tab-title">Tek Ekran (2–5 Kişi)</div>
         <div class="mode-tab-sub">Yan yana veya Discord ekran paylaşımı</div>
       </button>
       <button class="mode-tab ${state.landingTab === 'create_room' ? 'active' : ''}" data-tab="create_room">
@@ -340,13 +347,23 @@ function renderLanding() {
         </div>
         <button id="btnJoinRoom" class="btn btn-primary btn-lg btn-block">🚀 Odaya Bağlan</button>
       ` : `
-        <div class="card-title">${state.landingTab === 'hotseat' ? '🖥️ 3 Oyuncu & Maç Ayarları' : '📱 Çoklu Cihaz Odası Kur'}</div>
+        <div class="card-title">${state.landingTab === 'hotseat' ? `🖥️ ${n} Oyuncu & Maç Ayarları` : `📱 Çoklu Cihaz Odası Kur (${n} Kişi)`}</div>
+
+        <label class="field-label">Oyuncu Sayısı (2 – 5 Kişi)</label>
+        <div class="count-pills">
+          ${[2, 3, 4, 5].map(cnt => `
+            <button type="button" class="count-pill ${n === cnt ? 'active' : ''}" data-player-count="${cnt}">
+              👥 ${cnt} Kişi
+            </button>
+          `).join('')}
+        </div>
+
         <div class="players-grid-3">
-          ${[0, 1, 2].map(i => `
+          ${Array.from({ length: n }, (_, i) => `
             <div class="player-input-card p-border-${i}">
               <label class="field-label p-color-${i}">Oyuncu ${i + 1}${state.landingTab === 'create_room' && i === 0 ? ' (Sen)' : ''}</label>
-              <input id="pName${i}" class="input" value="${['Ege', 'Kaan', 'Bahadır'][i]}" placeholder="İsim" />
-              <input id="pCoach${i}" class="input" placeholder="TD (opsiyonel)" />
+              <input id="pName${i}" class="input" value="${escapeHtml(state.landingNames[i] || `Oyuncu ${i + 1}`)}" placeholder="İsim" />
+              <input id="pCoach${i}" class="input" value="${escapeHtml(state.landingCoaches[i] || '')}" placeholder="TD (opsiyonel)" />
             </div>
           `).join('')}
         </div>
@@ -395,10 +412,28 @@ function renderLanding() {
   `;
 }
 
+function snapshotLandingInputs() {
+  for (let i = 0; i < state.landingPlayerCount; i++) {
+    const nEl = $(`#pName${i}`);
+    const cEl = $(`#pCoach${i}`);
+    if (nEl) state.landingNames[i] = nEl.value;
+    if (cEl) state.landingCoaches[i] = cEl.value;
+  }
+}
+
 function bindLanding() {
   document.querySelectorAll('.mode-tab').forEach(btn => {
     btn.onclick = () => {
+      snapshotLandingInputs();
       state.landingTab = btn.dataset.tab;
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-player-count]').forEach(btn => {
+    btn.onclick = () => {
+      snapshotLandingInputs();
+      state.landingPlayerCount = Number(btn.dataset.playerCount);
       render();
     };
   });
@@ -407,14 +442,17 @@ function bindLanding() {
   if (btnStart) {
     btnStart.onclick = async () => {
       btnStart.disabled = true;
+      snapshotLandingInputs();
       try {
         const mode = state.landingTab === 'create_room' ? 'multiplayer' : 'hotseat';
-        const playerNames = [0, 1, 2].map(i => $(`#pName${i}`).value.trim() || `Oyuncu ${i + 1}`);
-        const coachNames = [0, 1, 2].map(i => $(`#pCoach${i}`).value.trim());
+        const count = state.landingPlayerCount;
+        const playerNames = Array.from({ length: count }, (_, i) => (state.landingNames[i] || '').trim() || `Oyuncu ${i + 1}`);
+        const coachNames = Array.from({ length: count }, (_, i) => (state.landingCoaches[i] || '').trim());
         const res = await api('/api/rooms', {
           method: 'POST',
           body: {
             mode,
+            playerCount: count,
             playerNames,
             coachNames,
             pack: $('#optPack').value,
@@ -510,10 +548,10 @@ function renderWaitingRoom(g) {
 
       <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-primary btn-lg" id="btnLaunchMulti">
-          ⚽ Maçı Başlat (${readyCount}/3 Bağlı)
+          ⚽ Maçı Başlat (${readyCount}/${g.players.length} Bağlı)
         </button>
       </div>
-      <div class="small muted" style="margin-top:8px;">3 kişi bağlanınca (veya hazırsanız şimdi) maçı başlatabilirsiniz.</div>
+      <div class="small muted" style="margin-top:8px;">Tüm oyuncular (${g.players.length} kişi) bağlanınca (veya hazırsanız şimdi) maçı başlatabilirsiniz.</div>
     </div>
   `;
 }
@@ -576,7 +614,7 @@ function renderClubDraft(g) {
         <div>
           <div class="badge badge-gold">ORTAK KULÜP · HERKESE 1 OYUNCU</div>
           <div style="font-size:1.45rem; font-weight:900; margin-top:4px;">${escapeHtml(common.name)}</div>
-          <div class="small muted">3 oyuncu da ilk 11'ine bu kulüpten 1 futbolcu yazacak.</div>
+          <div class="small muted">Tüm oyuncular ilk 11'ine bu kulüpten 1 futbolcu yazacak.</div>
         </div>
       </div>
 
@@ -779,7 +817,7 @@ function renderRevealSetup(g) {
       </div>
 
       <button class="btn btn-primary btn-lg" id="btnProceedSetup" style="min-width:290px;">
-        ${g.options.silgiMode ? '🧽 Silgi Jokeri Aşamasına Geç!' : '⚽ Kadro Seçimine Başla! (33 Seçim)'}
+        ${g.options.silgiMode ? '🧽 Silgi Jokeri Aşamasına Geç!' : `⚽ Kadro Seçimine Başla! (${g.players.length * 11} Seçim)`}
       </button>
 
       <div class="rosters-3col" style="text-align:left;">
@@ -1083,7 +1121,7 @@ function renderConsensusCard(g, cons) {
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <img src="${escapeHtml(cons.portrait)}" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--gold);" />
         <div style="flex:1; min-width:220px;">
-          <div class="badge badge-gold">⚖️ MASA KARARI (2/3 ÇOĞUNLUK)</div>
+          <div class="badge badge-gold">⚖️ MASA KARARI (${g.consensusNeeded || 2}/${g.players.length} ÇOĞUNLUK)</div>
           <div style="font-weight:800; margin-top:4px;">
             <span class="p-color-${cons.byIdx}">${escapeHtml(picker.name)}</span> → ${escapeHtml(cons.playerName)} (${escapeHtml(cons.slotLabel)} · ${escapeHtml(cons.clubName)})
           </div>
@@ -1232,7 +1270,7 @@ function bindSquadDraft() {
         state.playerResults = [];
         state.submittingPick = false;
         if (res.status === 'needs_consensus') {
-          showToast('⚖️ Sınırda seçim! Masa Kararı (2/3 oy) açıldı.', 'info');
+          showToast('⚖️ Sınırda seçim! Masa Kararı oylaması açıldı.', 'info');
         } else {
           showToast('✅ Futbolcu doğrulandı ve kadroya eklendi!', 'success');
         }
@@ -1338,7 +1376,7 @@ function renderScoreReveal(g) {
         const isLead = p.score === maxScore && (isFinal || rev.cursor >= 0);
         return `
           <div class="score-card ${isLead ? 'leader' : ''}">
-            <span class="score-rank">${rk === 1 ? '🥇 1.' : rk === 2 ? '🥈 2.' : '🥉 3.'}</span>
+            <span class="score-rank">${rk === 1 ? '🥇 1.' : rk === 2 ? '🥈 2.' : rk === 3 ? '🥉 3.' : `${rk}.`}</span>
             <div class="p-color-${idx}" style="font-weight:800; font-size:1.15rem;">${escapeHtml(p.name)}</div>
             ${p.coachName ? `<div class="small muted">TD: ${escapeHtml(p.coachName)}</div>` : ''}
             <div class="score-big">${p.score}</div>

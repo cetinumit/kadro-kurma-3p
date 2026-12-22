@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KADRO KURMA · 3 Kişilik Adminsiz Stüdyo</title>
+  <title>KADRO KURMA · 2–5 Kişilik Adminsiz Stüdyo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -18,7 +18,7 @@
       <div class="brand" id="btnHome" title="Ana Ekrana Dön">
         <span class="brand-badge">⚽</span>
         <div>
-          <div class="brand-title">KADRO KURMA <span class="brand-tag">3P</span></div>
+          <div class="brand-title">KADRO KURMA <span class="brand-tag" id="brandTag">2–5P</span></div>
           <div class="brand-sub">ADMİNSİZ · CANLI TRANSFERMARKT HAKEMLİĞİ</div>
         </div>
       </div>
@@ -46,17 +46,17 @@
   <div class="modal-backdrop hidden" id="rulesModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>📖 Kadro Kurma (3 Kişi · Adminsiz) Kuralları</h2>
+        <h2>📖 Kadro Kurma (2–5 Kişi · Adminsiz) Kuralları</h2>
         <button class="icon-btn" id="closeRulesModal">✕</button>
       </div>
       <div class="modal-body rules-content">
-        <p>De Marke'nin güncel <strong>Kadro Kurma (#15–#26)</strong> formatı, 3 arkadaşın moderatör/admin olmadan oynayabilmesi için canlı <strong>Transfermarkt</strong> hakemliğiyle uyarlandı:</p>
+        <p>De Marke'nin güncel <strong>Kadro Kurma (#15–#26)</strong> formatı, 2 ila 5 arkadaşın moderatör/admin olmadan oynayabilmesi için canlı <strong>Transfermarkt</strong> hakemliğiyle uyarlandı:</p>
         <ol>
           <li><strong>Ortak Kulüp &amp; Kural:</strong> Sistem gizli bir senaryo hazırlar ve sadece <strong>1 Ortak Kulüp</strong> ile kulüp seçim kuralını açıklar. <em>Diziliş ve istatistik sorusu kulüpler bitene kadar GİZLİ kalır!</em></li>
-          <li><strong>3 Kişilik Adil Snake Draft:</strong> 3 oyuncu rastgele kura sırasıyla <strong>5'er kişisel kulüp</strong> seçer (Silgi Modu açıksa 6 kulüp). Aynı kulüp veya Ortak Kulüp iki kez seçilemez.</li>
+          <li><strong>Adil Snake Draft (2–5 Oyuncu):</strong> Oyuncular rastgele kura sırasıyla <strong>5'er kişisel kulüp</strong> seçer (Silgi Modu açıksa 6 kulüp). Aynı kulüp veya Ortak Kulüp iki kez seçilemez.</li>
           <li><strong>Büyük Sürpriz Açılış:</strong> Kulüpler kilitlenince <strong>Diziliş</strong>, <strong>Dönem Şartı</strong> (All-Time / Güncel 25-26 / Emekli) ve <strong>İstatistik Sorusu</strong> açıklanır!</li>
-          <li><strong>İlk 11 Kurma (33 Seçim):</strong> Her oyuncu <strong>Ortak Kulüpten 1</strong>, kendi <strong>5 kulübünden 2'şer</strong> futbolcu (toplam 11) seçer. <strong>Aynı futbolcuyu iki kişi seçemez!</strong></li>
-          <li><strong>Otomatik Transfermarkt Hakemi:</strong> Seçtiğiniz futbolcunun o kulüpte oynayıp oynamadığı, dönem şartı ve mevki uyumu canlı doğrulanır. Sınırda bir mevki/eski kulüp durumu olursa <strong>Masa Kararı (2/3 Oy)</strong> açılır!</li>
+          <li><strong>İlk 11 Kurma:</strong> Her oyuncu <strong>Ortak Kulüpten 1</strong>, kendi <strong>5 kulübünden 2'şer</strong> futbolcu (toplam 11) seçer. <strong>Aynı futbolcuyu iki kişi seçemez!</strong></li>
+          <li><strong>Otomatik Transfermarkt Hakemi:</strong> Seçtiğiniz futbolcunun o kulüpte oynayıp oynamadığı, dönem şartı ve mevki uyumu canlı doğrulanır. Sınırda bir mevki/eski kulüp durumu olursa <strong>Masa Kararı (Çoğunluk Oyu)</strong> açılır!</li>
           <li><strong>Kaptan Seçimi (×2):</strong> 11'ler dolunca, puanlar hâlâ gizliyken herkes kendi kadrosundan <strong>1 Kaptan</strong> seçer. Kaptanın puanı <strong>2 ile çarpılır!</strong></li>
           <li><strong>Stüdyo Puan Açıklaması:</strong> Puanlar mevki mevki (Kaleci → Savunma → Orta Saha → Hücum) açıklanır, <strong>Kaptanlar (×2) en sona</strong> bırakılır! En yüksek toplam puanı alan kazanır.</li>
         </ol>

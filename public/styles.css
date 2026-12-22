@@ -16,9 +16,13 @@
   --p0: #38bdf8; /* Cyan */
   --p1: #fb7185; /* Coral */
   --p2: #a78bfa; /* Violet */
+  --p3: #fbbf24; /* Amber */
+  --p4: #34d399; /* Emerald */
   --p0-bg: rgba(56, 189, 248, 0.14);
   --p1-bg: rgba(251, 113, 133, 0.14);
   --p2-bg: rgba(167, 139, 250, 0.14);
+  --p3-bg: rgba(251, 191, 36, 0.14);
+  --p4-bg: rgba(52, 211, 153, 0.14);
 
   --radius: 16px;
   --radius-sm: 10px;
@@ -252,16 +256,49 @@ body {
   gap: 8px;
 }
 
-/* Player color utilities */
+/* Player color utilities (up to 5 players) */
 .p-color-0 { color: var(--p0); }
 .p-color-1 { color: var(--p1); }
 .p-color-2 { color: var(--p2); }
+.p-color-3 { color: var(--p3); }
+.p-color-4 { color: var(--p4); }
 .p-border-0 { border-color: rgba(56, 189, 248, 0.5) !important; }
 .p-border-1 { border-color: rgba(251, 113, 133, 0.5) !important; }
 .p-border-2 { border-color: rgba(167, 139, 250, 0.5) !important; }
+.p-border-3 { border-color: rgba(251, 191, 36, 0.5) !important; }
+.p-border-4 { border-color: rgba(52, 211, 153, 0.5) !important; }
 .p-bg-0 { background: var(--p0-bg) !important; }
 .p-bg-1 { background: var(--p1-bg) !important; }
 .p-bg-2 { background: var(--p2-bg) !important; }
+.p-bg-3 { background: var(--p3-bg) !important; }
+.p-bg-4 { background: var(--p4-bg) !important; }
+
+/* Player count selector pills */
+.count-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.count-pill {
+  padding: 10px 8px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.count-pill:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.08); }
+.count-pill.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: var(--emerald);
+  color: #6ee7b7;
+  box-shadow: 0 0 0 1px var(--emerald);
+}
 
 /* Landing / Setup Screen */
 .hero {
@@ -331,7 +368,7 @@ body {
 }
 .players-grid-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -398,7 +435,7 @@ body {
 }
 .seat-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   margin: 18px 0;
 }
@@ -529,7 +566,7 @@ body {
 
 .rosters-3col {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 14px;
   margin-top: 18px;
 }
@@ -640,7 +677,7 @@ body {
 
 .player-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -882,7 +919,7 @@ body {
 }
 .consensus-votes {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
   gap: 8px;
   margin-top: 12px;
 }
@@ -918,7 +955,7 @@ body {
 /* Score Reveal & Final Results */
 .scoreboard-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -1002,7 +1039,7 @@ body {
 
 .reveal-tables-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 14px;
 }
 .squad-table {
