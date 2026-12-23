@@ -5,7 +5,7 @@ const path = require('path');
 const os = require('os');
 const { URL } = require('url');
 
-const { FORMATIONS, SCENARIOS, COMP_DATA } = require('./lib/scenarios');
+const { FORMATIONS, SCENARIOS, COMP_DATA, CLUB_CONSTRAINTS, ERA_RULES } = require('./lib/scenarios');
 const { searchClubs, searchPlayers, diagTransfermarkt } = require('./lib/transfermarkt');
 const engine = require('./lib/gameEngine');
 
@@ -85,6 +85,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         formations: FORMATIONS.map(f => ({ id: f.id, name: f.name, desc: f.desc })),
         scenarios: SCENARIOS.map(s => ({ id: s.id, pack: s.pack, title: s.title, episodeRef: s.episodeRef, era: s.era })),
+        constraints: Object.values(CLUB_CONSTRAINTS).map(c => ({ id: c.id, title: c.title, badge: c.badge })),
+        eras: Object.values(ERA_RULES).map(e => ({ id: e.id, label: e.label, short: e.short })),
         competitions: {
           ucl_2025: COMP_DATA.CL_2025,
           uel_2025: COMP_DATA.EL_2025,

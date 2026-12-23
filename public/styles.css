@@ -400,6 +400,14 @@ body {
 }
 .toggle-row input { width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; }
 
+.editor-panel {
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  margin-bottom: 16px;
+}
+
 /* Waiting Room */
 .waiting-card {
   max-width: 680px;

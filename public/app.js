@@ -15,6 +15,17 @@ const state = {
   landingPlayerCount: 3, // 2..5
   landingNames: ['Ege', 'Kaan', 'Bahadır', 'Orhan', 'Fatih'],
   landingCoaches: ['', '', '', '', ''],
+  editorOpen: false,
+  editorCommonClub: null, // { id, name, logo, leagueId, countryId }
+  editorClubQuery: '',
+  editorClubResults: [],
+  editorPack: 'all',
+  editorFormation: 'random',
+  editorScenario: 'random',
+  editorConstraint: 'random',
+  editorEra: 'default',
+  editorSilgi: false,
+  editorKeepOrder: false,
 
   // Club Draft local search
   clubQuery: '',
@@ -299,6 +310,8 @@ function render() {
 function renderLanding() {
   const formations = (state.meta && state.meta.formations) || [];
   const scenarios = (state.meta && state.meta.scenarios) || [];
+  const constraints = (state.meta && state.meta.constraints) || [];
+  const eras = (state.meta && state.meta.eras) || [];
   const params = new URLSearchParams(location.search);
   const urlRoom = params.get('room') || '';
 
@@ -372,36 +385,107 @@ function renderLanding() {
           <div>
             <label class="field-label">Soru Havuzu (Gizli Sürpriz)</label>
             <select id="optPack" class="select">
-              <option value="all">🎲 Tam Sürpriz (Tüm 19 Senaryo)</option>
-              <option value="all_time">🏛️ All-Time Klasikler (Milli Maç, Dünya Kupası, ŞL, Şampiyonluk)</option>
-              <option value="europe_25">🌟 Güncel 2025/26 Avrupa (ŞL Asist/G+A, Avrupa Ligi, 2025 Lig)</option>
-              <option value="superlig">🇹🇷 Süper Lig Özel (Maç, Gol, Penaltı)</option>
-              <option value="challenge">🔥 Zor / Sürpriz (Alt Ligler, Forma No, Emekli Gol, Kart, Kaptanlık)</option>
+              <option value="all" ${state.editorPack === 'all' ? 'selected' : ''}>🎲 Tam Sürpriz (Tüm 19 Senaryo)</option>
+              <option value="all_time" ${state.editorPack === 'all_time' ? 'selected' : ''}>🏛️ All-Time Klasikler (Milli Maç, Dünya Kupası, ŞL, Şampiyonluk)</option>
+              <option value="europe_25" ${state.editorPack === 'europe_25' ? 'selected' : ''}>🌟 Güncel 2025/26 Avrupa (ŞL Asist/G+A, Avrupa Ligi, 2025 Lig)</option>
+              <option value="superlig" ${state.editorPack === 'superlig' ? 'selected' : ''}>🇹🇷 Süper Lig Özel (Maç, Gol, Penaltı)</option>
+              <option value="challenge" ${state.editorPack === 'challenge' ? 'selected' : ''}>🔥 Zor / Sürpriz (Alt Ligler, Forma No, Emekli Gol, Kart, Kaptanlık)</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Diziliş Seçimi</label>
-            <select id="optFormation" class="select">
-              <option value="random">🎲 Gizli Rastgele (Önerilen — Kulüplerden Sonra Açılır)</option>
-              ${formations.map(f => `<option value="${f.id}">${f.name} — ${escapeHtml(f.desc.split('(')[0].trim())}</option>`).join('')}
-            </select>
+            <label class="field-label">Özel Maç / Devam Editörü</label>
+            <button type="button" id="btnToggleEditor" class="btn ${state.editorOpen ? 'btn-gold' : 'btn-ghost'} btn-block" style="height:44px;">
+              🛠️ ${state.editorOpen ? 'Editörü Gizle' : 'Özel Ayarlar (Ortak Kulüp, Kural, Diziliş...)'}
+            </button>
           </div>
         </div>
 
-        <div style="margin-bottom:14px;">
-          <label class="field-label">Belirli Bir Bölüm Sorusu İstersen (Opsiyonel — Varsayılan Gizli Rastgele)</label>
-          <select id="optScenario" class="select">
-            <option value="random">🎲 Gizli Rastgele (Kimse Bilmesin!)</option>
-            ${scenarios.map(s => `<option value="${s.id}">[${s.episodeRef}] ${escapeHtml(s.title)}</option>`).join('')}
-          </select>
-        </div>
+        ${state.editorOpen ? `
+          <div class="editor-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+              <div style="font-weight:800; color:#fde68a;">🛠️ Özel Maç Editörü (Yarım Maç Devamı / Özel Kurulum)</div>
+              <button type="button" id="btnResetEditor" class="btn btn-ghost btn-sm">🎲 Hepsini Rastgele Yap</button>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="field-label">Ortak Kulüp (Varsayılan: Rastgele)</label>
+              ${state.editorCommonClub ? `
+                <div class="club-chip" style="justify-content:space-between; border-color:var(--gold); background:rgba(245,158,11,0.12);">
+                  <div style="display:flex; align-items:center; gap:9px;">
+                    <img src="${escapeHtml(state.editorCommonClub.logo)}" alt="" onerror="this.style.visibility='hidden'" />
+                    <strong>${escapeHtml(state.editorCommonClub.name)}</strong>
+                    <span class="badge badge-gold">SEÇİLİ ORTAK KULÜP</span>
+                  </div>
+                  <button type="button" id="btnClearCommonClub" class="btn btn-danger btn-sm">✕ Kaldır</button>
+                </div>
+              ` : `
+                <input id="editorClubInput" class="input" value="${escapeHtml(state.editorClubQuery)}" placeholder="Ortak kulüp ara (boş bırakırsan rastgele seçilir: Arsenal, Porto, Galatasaray...)" />
+                ${state.editorClubResults.length ? `
+                  <div class="search-results-grid" style="max-height:190px; margin-top:8px;">
+                    ${state.editorClubResults.map(c => `
+                      <button type="button" class="club-option" data-editor-club='${escapeHtml(JSON.stringify(c))}'>
+                        <img src="${escapeHtml(c.logo)}" alt="" onerror="this.style.visibility='hidden'" />
+                        <div style="min-width:0;">
+                          <div class="club-option-name">${escapeHtml(c.name)}</div>
+                          <div class="club-option-sub">${escapeHtml([c.leagueName, c.countryName].filter(Boolean).join(' · '))}</div>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              `}
+            </div>
+
+            <div class="options-grid">
+              <div>
+                <label class="field-label">Kulüp Seçim Kuralı</label>
+                <select id="optConstraint" class="select">
+                  <option value="random" ${state.editorConstraint === 'random' ? 'selected' : ''}>🎲 Soruya Uygun Rastgele</option>
+                  ${constraints.map(c => `<option value="${c.id}" ${state.editorConstraint === c.id ? 'selected' : ''}>${escapeHtml(c.title)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Diziliş Seçimi</label>
+                <select id="optFormation" class="select">
+                  <option value="random" ${state.editorFormation === 'random' ? 'selected' : ''}>🎲 Gizli Rastgele</option>
+                  ${formations.map(f => `<option value="${f.id}" ${state.editorFormation === f.id ? 'selected' : ''}>${f.name} — ${escapeHtml(f.desc.split('(')[0].trim())}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="options-grid">
+              <div>
+                <label class="field-label">İstatistik Sorusu</label>
+                <select id="optScenario" class="select">
+                  <option value="random" ${state.editorScenario === 'random' ? 'selected' : ''}>🎲 Gizli Rastgele</option>
+                  ${scenarios.map(s => `<option value="${s.id}" ${state.editorScenario === s.id ? 'selected' : ''}>[${s.episodeRef}] ${escapeHtml(s.title)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Dönem Şartı</label>
+                <select id="optEra" class="select">
+                  <option value="default" ${state.editorEra === 'default' ? 'selected' : ''}>🎲 Sorunun Varsayılanı</option>
+                  ${eras.map(e => `<option value="${e.id}" ${state.editorEra === e.id ? 'selected' : ''}>${escapeHtml(e.label)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <label class="toggle-row" style="margin-bottom:0; background:rgba(56,189,248,0.08); border-color:rgba(56,189,248,0.3);">
+              <div>
+                <div style="font-weight:800; color:#7dd3fc;">📋 Yazıldığı Sırayla Başla (Kura Çekme)</div>
+                <div class="small muted">Yarım kalan maçı birebir simüle etmek için 1 → 2 → 3... sırasını korur.</div>
+              </div>
+              <input type="checkbox" id="optKeepOrder" ${state.editorKeepOrder ? 'checked' : ''} />
+            </label>
+          </div>
+        ` : ''}
 
         <label class="toggle-row">
           <div>
             <div style="font-weight:800; color:#fde68a;">🧽 Klasik Silgi Jokeri Modu (Opsiyonel)</div>
             <div class="small muted">Açılırsa herkes 6 kulüp seçer; soru açılınca herkes sıradaki rakibinden 1 kulüp siler! (Kapalı = Güncel #15–#26 formatı)</div>
           </div>
-          <input type="checkbox" id="optSilgi" />
+          <input type="checkbox" id="optSilgi" ${state.editorSilgi ? 'checked' : ''} />
         </label>
 
         <button id="btnStartGame" class="btn btn-primary btn-lg btn-block">
@@ -419,8 +503,16 @@ function snapshotLandingInputs() {
     if (nEl) state.landingNames[i] = nEl.value;
     if (cEl) state.landingCoaches[i] = cEl.value;
   }
+  if ($('#optPack')) state.editorPack = $('#optPack').value;
+  if ($('#optFormation')) state.editorFormation = $('#optFormation').value;
+  if ($('#optScenario')) state.editorScenario = $('#optScenario').value;
+  if ($('#optConstraint')) state.editorConstraint = $('#optConstraint').value;
+  if ($('#optEra')) state.editorEra = $('#optEra').value;
+  if ($('#optSilgi')) state.editorSilgi = $('#optSilgi').checked;
+  if ($('#optKeepOrder')) state.editorKeepOrder = $('#optKeepOrder').checked;
 }
 
+let editorClubTimer = null;
 function bindLanding() {
   document.querySelectorAll('.mode-tab').forEach(btn => {
     btn.onclick = () => {
@@ -434,6 +526,76 @@ function bindLanding() {
     btn.onclick = () => {
       snapshotLandingInputs();
       state.landingPlayerCount = Number(btn.dataset.playerCount);
+      render();
+    };
+  });
+
+  const btnToggleEd = $('#btnToggleEditor');
+  if (btnToggleEd) {
+    btnToggleEd.onclick = () => {
+      snapshotLandingInputs();
+      state.editorOpen = !state.editorOpen;
+      render();
+    };
+  }
+
+  const btnResetEd = $('#btnResetEditor');
+  if (btnResetEd) {
+    btnResetEd.onclick = () => {
+      snapshotLandingInputs();
+      state.editorCommonClub = null;
+      state.editorClubQuery = '';
+      state.editorClubResults = [];
+      state.editorConstraint = 'random';
+      state.editorFormation = 'random';
+      state.editorScenario = 'random';
+      state.editorEra = 'default';
+      state.editorKeepOrder = false;
+      render();
+    };
+  }
+
+  const btnClearCC = $('#btnClearCommonClub');
+  if (btnClearCC) {
+    btnClearCC.onclick = () => {
+      snapshotLandingInputs();
+      state.editorCommonClub = null;
+      state.editorClubQuery = '';
+      state.editorClubResults = [];
+      render();
+    };
+  }
+
+  const edClubInput = $('#editorClubInput');
+  if (edClubInput) {
+    edClubInput.oninput = e => {
+      state.editorClubQuery = e.target.value;
+      clearTimeout(editorClubTimer);
+      if (state.editorClubQuery.trim().length < 2) {
+        state.editorClubResults = [];
+        render();
+        const inp = $('#editorClubInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        return;
+      }
+      editorClubTimer = setTimeout(async () => {
+        try {
+          const res = await api(`/api/search/clubs?q=${encodeURIComponent(state.editorClubQuery.trim())}`);
+          state.editorClubResults = res.results || [];
+          render();
+          const inp = $('#editorClubInput');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        } catch {}
+      }, 180);
+    };
+  }
+
+  document.querySelectorAll('[data-editor-club]').forEach(btn => {
+    btn.onclick = () => {
+      snapshotLandingInputs();
+      state.editorCommonClub = JSON.parse(btn.dataset.editorClub);
+      state.editorClubQuery = '';
+      state.editorClubResults = [];
       render();
     };
   });
@@ -455,10 +617,14 @@ function bindLanding() {
             playerCount: count,
             playerNames,
             coachNames,
-            pack: $('#optPack').value,
-            formationId: $('#optFormation').value,
-            scenarioId: $('#optScenario').value,
-            silgiMode: $('#optSilgi').checked,
+            pack: state.editorPack,
+            formationId: state.editorFormation,
+            scenarioId: state.editorScenario,
+            constraintId: state.editorConstraint,
+            commonClub: state.editorCommonClub,
+            eraId: state.editorEra,
+            silgiMode: state.editorSilgi,
+            keepOrder: state.editorKeepOrder,
           },
         });
         state.roomCode = res.code;
