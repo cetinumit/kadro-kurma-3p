@@ -420,19 +420,7 @@ function renderLanding() {
                 </div>
               ` : `
                 <input id="editorClubInput" class="input" value="${escapeHtml(state.editorClubQuery)}" placeholder="Ortak kulüp ara (boş bırakırsan rastgele seçilir: Arsenal, Porto, Galatasaray...)" />
-                ${state.editorClubResults.length ? `
-                  <div class="search-results-grid" style="max-height:190px; margin-top:8px;">
-                    ${state.editorClubResults.map(c => `
-                      <button type="button" class="club-option" data-editor-club='${escapeHtml(JSON.stringify(c))}'>
-                        <img src="${escapeHtml(c.logo)}" alt="" onerror="this.style.visibility='hidden'" />
-                        <div style="min-width:0;">
-                          <div class="club-option-name">${escapeHtml(c.name)}</div>
-                          <div class="club-option-sub">${escapeHtml([c.leagueName, c.countryName].filter(Boolean).join(' · '))}</div>
-                        </div>
-                      </button>
-                    `).join('')}
-                  </div>
-                ` : ''}
+                <div id="editorClubResultsArea">${renderEditorClubResultsMarkup()}</div>
               `}
             </div>
 
@@ -512,6 +500,42 @@ function snapshotLandingInputs() {
   if ($('#optKeepOrder')) state.editorKeepOrder = $('#optKeepOrder').checked;
 }
 
+function renderEditorClubResultsMarkup() {
+  if (!state.editorClubResults.length) return '';
+  return `
+    <div class="search-results-grid" style="max-height:190px; margin-top:8px;">
+      ${state.editorClubResults.map(c => `
+        <button type="button" class="club-option" data-editor-club='${escapeHtml(JSON.stringify(c))}'>
+          <img src="${escapeHtml(c.logo)}" alt="" onerror="this.style.visibility='hidden'" />
+          <div style="min-width:0;">
+            <div class="club-option-name">${escapeHtml(c.name)}</div>
+            <div class="club-option-sub">${escapeHtml([c.leagueName, c.countryName].filter(Boolean).join(' · '))}</div>
+          </div>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function bindEditorClubButtons() {
+  document.querySelectorAll('[data-editor-club]').forEach(btn => {
+    btn.onclick = () => {
+      snapshotLandingInputs();
+      state.editorCommonClub = JSON.parse(btn.dataset.editorClub);
+      state.editorClubQuery = '';
+      state.editorClubResults = [];
+      render();
+    };
+  });
+}
+
+function updateEditorClubResultsDOM() {
+  const area = $('#editorClubResultsArea');
+  if (!area) return;
+  area.innerHTML = renderEditorClubResultsMarkup();
+  bindEditorClubButtons();
+}
+
 let editorClubTimer = null;
 function bindLanding() {
   document.querySelectorAll('.mode-tab').forEach(btn => {
@@ -573,32 +597,20 @@ function bindLanding() {
       clearTimeout(editorClubTimer);
       if (state.editorClubQuery.trim().length < 2) {
         state.editorClubResults = [];
-        render();
-        const inp = $('#editorClubInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        updateEditorClubResultsDOM();
         return;
       }
       editorClubTimer = setTimeout(async () => {
         try {
           const res = await api(`/api/search/clubs?q=${encodeURIComponent(state.editorClubQuery.trim())}`);
           state.editorClubResults = res.results || [];
-          render();
-          const inp = $('#editorClubInput');
-          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          updateEditorClubResultsDOM();
         } catch {}
       }, 180);
     };
   }
 
-  document.querySelectorAll('[data-editor-club]').forEach(btn => {
-    btn.onclick = () => {
-      snapshotLandingInputs();
-      state.editorCommonClub = JSON.parse(btn.dataset.editorClub);
-      state.editorClubQuery = '';
-      state.editorClubResults = [];
-      render();
-    };
-  });
+  bindEditorClubButtons();
 
   const btnStart = $('#btnStartGame');
   if (btnStart) {
@@ -746,23 +758,15 @@ function bindWaitingRoom() {
   }
 }
 
-// ---------- 3. CLUB DRAFT ----------
-function renderClubDraft(g) {
-  const turnIdx = g.currentTurnIdx;
-  const turnPlayer = g.players[turnIdx];
-  const mine = isMyTurn();
+function renderClubResultsMarkup(g) {
   const cRule = g.config.constraint;
   const common = g.config.commonClub;
-  const targetPerPlayer = g.options.silgiMode ? 6 : 5;
-
-  // All already-picked club IDs
   const takenMap = new Map();
   takenMap.set(String(common.id), { owner: 'Ortak Kulüp', color: '#f59e0b' });
   g.players.forEach((p, idx) => {
     p.clubs.forEach(c => takenMap.set(String(c.id), { owner: p.name, color: PLAYER_COLORS[idx] }));
   });
 
-  // Preset list for UCL / UEL 2025
   const isPresetComp = cRule.id === 'ucl_2025' || cRule.id === 'uel_2025';
   let displayClubs = [];
   if (isPresetComp) {
@@ -772,6 +776,44 @@ function renderClubDraft(g) {
   } else {
     displayClubs = state.clubResults;
   }
+
+  if (state.clubSearching) {
+    return `<div class="muted" style="margin-top:12px;">⏳ Kulüpler aranıyor...</div>`;
+  }
+  const hint = (!isPresetComp && !state.clubQuery)
+    ? `<div class="small muted" style="margin-top:8px;">💡 İpucu: İstediğin kulübün adını yaz (388 kulüp anında çıkar!). Diziliş ve istatistik sorusu tüm kulüpler seçilince açılacak!</div>`
+    : '';
+  const listHtml = displayClubs.length ? `
+    <div class="search-results-grid">
+      ${displayClubs.map(c => {
+        const taken = takenMap.get(String(c.id));
+        return `
+          <button class="club-option" data-club='${escapeHtml(JSON.stringify(c))}' ${taken ? 'disabled' : ''}>
+            <img src="${escapeHtml(c.logo)}" alt="" onerror="this.style.visibility='hidden'" />
+            <div style="min-width:0;">
+              <div class="club-option-name">${escapeHtml(c.name)}</div>
+              <div class="club-option-sub">
+                ${taken ? `<span style="color:${taken.color}">Alındı: ${escapeHtml(taken.owner)}</span>` : escapeHtml([c.leagueName, c.countryName].filter(Boolean).join(' · ') || 'Uygun')}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  ` : (state.clubQuery.length >= 2 ? `<div class="muted small" style="margin-top:10px;">Sonuç bulunamadı. Kulüp adını farklı yazıp tekrar deneyin.</div>` : '');
+
+  return hint + listHtml;
+}
+
+// ---------- 3. CLUB DRAFT ----------
+function renderClubDraft(g) {
+  const turnIdx = g.currentTurnIdx;
+  const turnPlayer = g.players[turnIdx];
+  const mine = isMyTurn();
+  const cRule = g.config.constraint;
+  const common = g.config.commonClub;
+  const targetPerPlayer = g.options.silgiMode ? 6 : 5;
+  const isPresetComp = cRule.id === 'ucl_2025' || cRule.id === 'uel_2025';
 
   return `
     <div class="info-banner-grid">
@@ -808,33 +850,10 @@ function renderClubDraft(g) {
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <input id="clubSearchInput" class="input" style="flex:1; min-width:240px;"
             value="${escapeHtml(state.clubQuery)}"
-            placeholder="${isPresetComp ? '36 takım içinde filtrele (ör: Galatasaray, Arsenal, Porto...)' : 'Dünyadan herhangi bir kulüp ara (Transfermarkt canlı: Galatasaray, Brighton, Santos...)'}" />
+            placeholder="${isPresetComp ? '36 takım içinde filtrele (ör: Galatasaray, Arsenal, Porto...)' : 'Dünyadan herhangi bir kulüp ara (Galatasaray, Brighton, Santos...)'}" />
           ${!isPresetComp ? `<button id="btnClubSearch" class="btn btn-primary">🔍 Ara</button>` : ''}
         </div>
-        ${!isPresetComp && !state.clubQuery ? `
-          <div class="small muted" style="margin-top:8px;">
-            💡 İpucu: İstediğin kulübün adını yazıp <strong>Enter</strong>'a bas veya hızlı ara. Diziliş ve istatistik sorusu tüm kulüpler seçilince açılacak!
-          </div>
-        ` : ''}
-        ${state.clubSearching ? `<div class="muted" style="margin-top:12px;">⏳ Transfermarkt kulüpleri aranıyor...</div>` : `
-          <div class="search-results-grid">
-            ${displayClubs.map(c => {
-              const taken = takenMap.get(String(c.id));
-              return `
-                <button class="club-option" data-club='${escapeHtml(JSON.stringify(c))}' ${taken ? 'disabled' : ''}>
-                  <img src="${escapeHtml(c.logo)}" alt="" onerror="this.style.visibility='hidden'" />
-                  <div style="min-width:0;">
-                    <div class="club-option-name">${escapeHtml(c.name)}</div>
-                    <div class="club-option-sub">
-                      ${taken ? `<span style="color:${taken.color}">Alındı: ${escapeHtml(taken.owner)}</span>` : escapeHtml([c.leagueName, c.countryName].filter(Boolean).join(' · ') || 'Uygun')}
-                    </div>
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
-          ${!displayClubs.length && state.clubQuery.length >= 2 ? `<div class="muted small" style="margin-top:10px;">Sonuç bulunamadı. Kulüp adını farklı yazıp tekrar deneyin.</div>` : ''}
-        `}
+        <div id="clubSearchResultsArea">${renderClubResultsMarkup(g)}</div>
       ` : `
         <div style="text-align:center; padding:18px;">
           <div style="font-size:1.1rem; font-weight:700;">⏳ <span class="p-color-${turnIdx}">${escapeHtml(turnPlayer.name)}</span> kulübünü seçiyor...</div>
@@ -873,65 +892,8 @@ function renderClubDraft(g) {
 
 let clubSearchTimer = null;
 let clubSearchAbort = null;
-function bindClubDraft() {
-  const g = state.game;
-  const isPresetComp = g.config.constraint.id === 'ucl_2025' || g.config.constraint.id === 'uel_2025';
-  const input = $('#clubSearchInput');
-
-  async function doClubSearch(q) {
-    if (q.trim().length < 2) {
-      state.clubResults = [];
-      state.clubSearching = false;
-      render();
-      return;
-    }
-    if (clubSearchAbort) clubSearchAbort.abort();
-    clubSearchAbort = new AbortController();
-    const myCtrl = clubSearchAbort;
-    state.clubSearching = true;
-    render();
-    try {
-      const res = await fetch(`/api/search/clubs?q=${encodeURIComponent(q.trim())}`, { signal: myCtrl.signal });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Arama hatası');
-      if (myCtrl !== clubSearchAbort) return;
-      state.clubResults = data.results || [];
-    } catch (e) {
-      if (e.name === 'AbortError') return;
-      showToast(e.message, 'error');
-    } finally {
-      if (myCtrl !== clubSearchAbort) return;
-      state.clubSearching = false;
-      render();
-      const inp = $('#clubSearchInput');
-      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-    }
-  }
-
-  if (input) {
-    input.oninput = e => {
-      state.clubQuery = e.target.value;
-      if (isPresetComp) {
-        render();
-        const inp = $('#clubSearchInput');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-      } else {
-        clearTimeout(clubSearchTimer);
-        clubSearchTimer = setTimeout(() => doClubSearch(state.clubQuery), 180);
-      }
-    };
-    input.onkeydown = e => {
-      if (e.key === 'Enter' && !isPresetComp) {
-        clearTimeout(clubSearchTimer);
-        doClubSearch(state.clubQuery);
-      }
-    };
-  }
-
-  const btnSearch = $('#btnClubSearch');
-  if (btnSearch) btnSearch.onclick = () => doClubSearch(state.clubQuery);
-
-  document.querySelectorAll('.club-option').forEach(btn => {
+function bindClubOptionButtons(g) {
+  document.querySelectorAll('#clubSearchResultsArea .club-option').forEach(btn => {
     btn.onclick = async () => {
       const club = JSON.parse(btn.dataset.club);
       btn.disabled = true;
@@ -949,6 +911,70 @@ function bindClubDraft() {
       }
     };
   });
+}
+
+function updateClubResultsDOM(g) {
+  const area = $('#clubSearchResultsArea');
+  if (!area) return;
+  area.innerHTML = renderClubResultsMarkup(g);
+  bindClubOptionButtons(g);
+}
+
+function bindClubDraft() {
+  const g = state.game;
+  const isPresetComp = g.config.constraint.id === 'ucl_2025' || g.config.constraint.id === 'uel_2025';
+  const input = $('#clubSearchInput');
+
+  async function doClubSearch(q) {
+    if (q.trim().length < 2) {
+      state.clubResults = [];
+      state.clubSearching = false;
+      updateClubResultsDOM(g);
+      return;
+    }
+    if (clubSearchAbort) clubSearchAbort.abort();
+    clubSearchAbort = new AbortController();
+    const myCtrl = clubSearchAbort;
+    state.clubSearching = true;
+    updateClubResultsDOM(g);
+    try {
+      const res = await fetch(`/api/search/clubs?q=${encodeURIComponent(q.trim())}`, { signal: myCtrl.signal });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Arama hatası');
+      if (myCtrl !== clubSearchAbort) return;
+      state.clubResults = data.results || [];
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+      showToast(e.message, 'error');
+    } finally {
+      if (myCtrl !== clubSearchAbort) return;
+      state.clubSearching = false;
+      updateClubResultsDOM(g);
+    }
+  }
+
+  if (input) {
+    input.oninput = e => {
+      state.clubQuery = e.target.value;
+      if (isPresetComp) {
+        updateClubResultsDOM(g);
+      } else {
+        clearTimeout(clubSearchTimer);
+        clubSearchTimer = setTimeout(() => doClubSearch(state.clubQuery), 180);
+      }
+    };
+    input.onkeydown = e => {
+      if (e.key === 'Enter' && !isPresetComp) {
+        clearTimeout(clubSearchTimer);
+        doClubSearch(state.clubQuery);
+      }
+    };
+  }
+
+  const btnSearch = $('#btnClubSearch');
+  if (btnSearch) btnSearch.onclick = () => doClubSearch(state.clubQuery);
+
+  bindClubOptionButtons(g);
 }
 
 // ---------- 4. REVEAL SETUP (Formation + Question + Era!) ----------
@@ -1138,6 +1164,47 @@ function renderPitch(g, playerObj, { interactive = false, captainSelect = false 
   `;
 }
 
+function renderPlayerResultsMarkup(g) {
+  const takenPlayers = new Map();
+  g.players.forEach((p, idx) => {
+    Object.values(p.squad).forEach(pk => takenPlayers.set(String(pk.playerId), { owner: p.name, color: PLAYER_COLORS[idx] }));
+  });
+  let html = '';
+  if (state.submittingPick) {
+    html += `<div style="margin-top:14px; color:#6ee7b7; font-weight:700;">⏳ Kulüp geçmişi, mevki ve istatistik doğrulanıyor...</div>`;
+  }
+  if (state.playerSearching) {
+    html += `<div class="muted" style="margin-top:10px;">⏳ Oyuncular aranıyor...</div>`;
+    return html;
+  }
+  if (state.playerResults.length) {
+    html += `
+      <div class="player-results">
+        ${state.playerResults.map(pl => {
+          const taken = takenPlayers.get(String(pl.id));
+          return `
+            <button class="player-row" data-tm-player-id="${pl.id}" ${(taken || state.submittingPick) ? 'disabled' : ''}>
+              <div class="player-row-left">
+                <img class="avatar" src="${escapeHtml(pl.portrait)}" alt="" onerror="this.src='https://img.a.transfermarkt.technology/portrait/medium/default.jpg'" />
+                <div style="min-width:0;">
+                  <div class="player-row-name">${escapeHtml(pl.name)}</div>
+                  <div class="player-row-meta">
+                    ${taken ? `<span style="color:${taken.color}">Alındı: ${escapeHtml(taken.owner)}</span>` : escapeHtml([pl.posShort, pl.currentClubName || (pl.isRetired ? 'Emekli' : ''), pl.nationality].filter(Boolean).join(' · '))}
+                  </div>
+                </div>
+              </div>
+              <span class="badge ${taken ? 'badge-danger' : 'badge-emerald'}">${taken ? 'DOLU' : 'SEÇ'}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (state.playerQuery.trim().length >= 2) {
+    html += `<div class="muted small" style="margin-top:10px;">Sonuç bulunamadı. İsim soyisim olarak deneyin (ör: Gianluigi Buffon).</div>`;
+  }
+  return html;
+}
+
 // ---------- 5. SQUAD DRAFT ----------
 function renderSquadDraft(g) {
   const turnIdx = g.currentTurnIdx;
@@ -1146,12 +1213,6 @@ function renderSquadDraft(g) {
   const viewIdx = state.viewingPlayerIdx;
   const viewPlayer = g.players[viewIdx];
   const activePlayer = g.players[getActingIdx()] || turnPlayer;
-
-  // Taken player IDs globally
-  const takenPlayers = new Map();
-  g.players.forEach((p, idx) => {
-    Object.values(p.squad).forEach(pk => takenPlayers.set(String(pk.playerId), { owner: p.name, color: PLAYER_COLORS[idx] }));
-  });
 
   // Active player's club quotas
   const allClubs = [
@@ -1234,7 +1295,7 @@ function renderSquadDraft(g) {
               }).join('')}
             </div>
 
-            <div class="field-label">3. Futbolcu Ara (Transfermarkt Canlı · İstatistikler Gizli 🔒)</div>
+            <div class="field-label">3. Futbolcu Ara (İstatistikler Gizli 🔒)</div>
             <div style="display:flex; gap:8px;">
               <input id="playerSearchInput" class="input"
                 value="${escapeHtml(state.playerQuery)}"
@@ -1247,28 +1308,7 @@ function renderSquadDraft(g) {
               <strong>${selectedClub ? escapeHtml(selectedClub.name) : 'Kulüp seç'}</strong>
             </div>
 
-            ${state.submittingPick ? `<div style="margin-top:14px; color:#6ee7b7; font-weight:700;">⏳ Transfermarkt'tan kulüp geçmişi, mevki ve istatistik doğrulanıyor...</div>` : ''}
-            ${state.playerSearching ? `<div class="muted" style="margin-top:10px;">⏳ Oyuncular aranıyor...</div>` : `
-              <div class="player-results">
-                ${state.playerResults.map(pl => {
-                  const taken = takenPlayers.get(String(pl.id));
-                  return `
-                    <button class="player-row" data-tm-player-id="${pl.id}" ${(taken || state.submittingPick) ? 'disabled' : ''}>
-                      <div class="player-row-left">
-                        <img class="avatar" src="${escapeHtml(pl.portrait)}" alt="" onerror="this.src='https://img.a.transfermarkt.technology/portrait/medium/default.jpg'" />
-                        <div style="min-width:0;">
-                          <div class="player-row-name">${escapeHtml(pl.name)}</div>
-                          <div class="player-row-meta">
-                            ${taken ? `<span style="color:${taken.color}">Alındı: ${escapeHtml(taken.owner)}</span>` : escapeHtml([pl.posShort, pl.currentClubName || (pl.isRetired ? 'Emekli' : ''), pl.nationality].filter(Boolean).join(' · '))}
-                          </div>
-                        </div>
-                      </div>
-                      <span class="badge ${taken ? 'badge-danger' : 'badge-emerald'}">${taken ? 'DOLU' : 'SEÇ'}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            `}
+            <div id="playerSearchResultsArea">${renderPlayerResultsMarkup(g)}</div>
           ` : `
             <div style="text-align:center; padding:18px;">
               <div style="font-weight:800; font-size:1.05rem;">
@@ -1383,18 +1423,66 @@ function bindSquadDraft() {
     };
   });
 
+  function bindPlayerRowButtons() {
+    document.querySelectorAll('[data-tm-player-id]').forEach(btn => {
+      btn.onclick = async () => {
+        if (!state.selectedSlotId) return showToast('Önce sahadan bir mevki seçin!', 'error');
+        if (!state.selectedClubId) return showToast('Önce bir kulüp kotası seçin!', 'error');
+        const turnPlayer = g.players[g.currentTurnIdx];
+        const clubObj = String(state.selectedClubId) === String(g.config.commonClub.id)
+          ? g.config.commonClub
+          : turnPlayer.clubs.find(c => String(c.id) === String(state.selectedClubId));
+
+        state.submittingPick = true;
+        updatePlayerResultsDOM();
+        try {
+          const res = await api(`/api/rooms/${g.code}/pick-player`, {
+            method: 'POST',
+            body: {
+              playerIdx: g.currentTurnIdx,
+              slotId: state.selectedSlotId,
+              clubId: state.selectedClubId,
+              clubName: clubObj ? clubObj.name : '',
+              playerId: btn.dataset.tmPlayerId,
+            },
+          });
+          state.playerQuery = '';
+          state.playerResults = [];
+          state.submittingPick = false;
+          if (res.status === 'needs_consensus') {
+            showToast('⚖️ Sınırda seçim! Masa Kararı oylaması açıldı.', 'info');
+          } else {
+            showToast('✅ Futbolcu doğrulandı ve kadroya eklendi!', 'success');
+          }
+          applyServerState(res.state, true);
+        } catch (e) {
+          showToast(e.message, 'error');
+          state.submittingPick = false;
+          updatePlayerResultsDOM();
+        }
+      };
+    });
+  }
+
+  function updatePlayerResultsDOM() {
+    const area = $('#playerSearchResultsArea');
+    if (!area) return;
+    area.innerHTML = renderPlayerResultsMarkup(g);
+    bindPlayerRowButtons();
+  }
+
   async function doPlayerSearch(q) {
     if (q.trim().length < 2) {
       state.playerResults = [];
       state.playerSearching = false;
-      render();
+      updatePlayerResultsDOM();
       return;
     }
     if (playerSearchAbort) playerSearchAbort.abort();
     playerSearchAbort = new AbortController();
     const myCtrl = playerSearchAbort;
     state.playerSearching = true;
-    render();
+    updatePlayerResultsDOM();
     try {
       const res = await fetch(`/api/search/players?q=${encodeURIComponent(q.trim())}`, { signal: myCtrl.signal });
       const data = await res.json();
@@ -1407,9 +1495,7 @@ function bindSquadDraft() {
     } finally {
       if (myCtrl !== playerSearchAbort) return;
       state.playerSearching = false;
-      render();
-      const inp = $('#playerSearchInput');
-      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      updatePlayerResultsDOM();
     }
   }
 
@@ -1430,44 +1516,7 @@ function bindSquadDraft() {
   const btnSearch = $('#btnPlayerSearch');
   if (btnSearch) btnSearch.onclick = () => doPlayerSearch(state.playerQuery);
 
-  document.querySelectorAll('[data-tm-player-id]').forEach(btn => {
-    btn.onclick = async () => {
-      if (!state.selectedSlotId) return showToast('Önce sahadan bir mevki seçin!', 'error');
-      if (!state.selectedClubId) return showToast('Önce bir kulüp kotası seçin!', 'error');
-      const turnPlayer = g.players[g.currentTurnIdx];
-      const clubObj = String(state.selectedClubId) === String(g.config.commonClub.id)
-        ? g.config.commonClub
-        : turnPlayer.clubs.find(c => String(c.id) === String(state.selectedClubId));
-
-      state.submittingPick = true;
-      render();
-      try {
-        const res = await api(`/api/rooms/${g.code}/pick-player`, {
-          method: 'POST',
-          body: {
-            playerIdx: g.currentTurnIdx,
-            slotId: state.selectedSlotId,
-            clubId: state.selectedClubId,
-            clubName: clubObj ? clubObj.name : '',
-            playerId: btn.dataset.tmPlayerId,
-          },
-        });
-        state.playerQuery = '';
-        state.playerResults = [];
-        state.submittingPick = false;
-        if (res.status === 'needs_consensus') {
-          showToast('⚖️ Sınırda seçim! Masa Kararı oylaması açıldı.', 'info');
-        } else {
-          showToast('✅ Futbolcu doğrulandı ve kadroya eklendi!', 'success');
-        }
-        applyServerState(res.state, true);
-      } catch (e) {
-        showToast(e.message, 'error');
-        state.submittingPick = false;
-        render();
-      }
-    };
-  });
+  bindPlayerRowButtons();
 }
 
 // ---------- 6. CAPTAIN PICK (×2) ----------
