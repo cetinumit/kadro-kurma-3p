@@ -706,6 +706,7 @@ function renderClubDraft(g) {
 }
 
 let clubSearchTimer = null;
+let clubSearchAbort = null;
 function bindClubDraft() {
   const g = state.game;
   const isPresetComp = g.config.constraint.id === 'ucl_2025' || g.config.constraint.id === 'uel_2025';
@@ -714,17 +715,26 @@ function bindClubDraft() {
   async function doClubSearch(q) {
     if (q.trim().length < 2) {
       state.clubResults = [];
+      state.clubSearching = false;
       render();
       return;
     }
+    if (clubSearchAbort) clubSearchAbort.abort();
+    clubSearchAbort = new AbortController();
+    const myCtrl = clubSearchAbort;
     state.clubSearching = true;
     render();
     try {
-      const res = await api(`/api/search/clubs?q=${encodeURIComponent(q.trim())}`);
-      state.clubResults = res.results || [];
+      const res = await fetch(`/api/search/clubs?q=${encodeURIComponent(q.trim())}`, { signal: myCtrl.signal });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Arama hatası');
+      if (myCtrl !== clubSearchAbort) return;
+      state.clubResults = data.results || [];
     } catch (e) {
+      if (e.name === 'AbortError') return;
       showToast(e.message, 'error');
     } finally {
+      if (myCtrl !== clubSearchAbort) return;
       state.clubSearching = false;
       render();
       const inp = $('#clubSearchInput');
@@ -741,7 +751,7 @@ function bindClubDraft() {
         if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
       } else {
         clearTimeout(clubSearchTimer);
-        clubSearchTimer = setTimeout(() => doClubSearch(state.clubQuery), 420);
+        clubSearchTimer = setTimeout(() => doClubSearch(state.clubQuery), 180);
       }
     };
     input.onkeydown = e => {
@@ -1155,6 +1165,7 @@ function renderConsensusCard(g, cons) {
 }
 
 let playerSearchTimer = null;
+let playerSearchAbort = null;
 function bindSquadDraft() {
   const g = state.game;
 
@@ -1209,17 +1220,26 @@ function bindSquadDraft() {
   async function doPlayerSearch(q) {
     if (q.trim().length < 2) {
       state.playerResults = [];
+      state.playerSearching = false;
       render();
       return;
     }
+    if (playerSearchAbort) playerSearchAbort.abort();
+    playerSearchAbort = new AbortController();
+    const myCtrl = playerSearchAbort;
     state.playerSearching = true;
     render();
     try {
-      const res = await api(`/api/search/players?q=${encodeURIComponent(q.trim())}`);
-      state.playerResults = res.results || [];
+      const res = await fetch(`/api/search/players?q=${encodeURIComponent(q.trim())}`, { signal: myCtrl.signal });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Oyuncu arama hatası');
+      if (myCtrl !== playerSearchAbort) return;
+      state.playerResults = data.results || [];
     } catch (e) {
+      if (e.name === 'AbortError') return;
       showToast(e.message, 'error');
     } finally {
+      if (myCtrl !== playerSearchAbort) return;
       state.playerSearching = false;
       render();
       const inp = $('#playerSearchInput');
@@ -1232,7 +1252,7 @@ function bindSquadDraft() {
     input.oninput = e => {
       state.playerQuery = e.target.value;
       clearTimeout(playerSearchTimer);
-      playerSearchTimer = setTimeout(() => doPlayerSearch(state.playerQuery), 420);
+      playerSearchTimer = setTimeout(() => doPlayerSearch(state.playerQuery), 320);
     };
     input.onkeydown = e => {
       if (e.key === 'Enter') {
