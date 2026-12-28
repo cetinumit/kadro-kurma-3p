@@ -385,11 +385,11 @@ function renderLanding() {
           <div>
             <label class="field-label">Soru Havuzu (Gizli Sürpriz)</label>
             <select id="optPack" class="select">
-              <option value="all" ${state.editorPack === 'all' ? 'selected' : ''}>🎲 Tam Sürpriz (Tüm 19 Senaryo)</option>
-              <option value="all_time" ${state.editorPack === 'all_time' ? 'selected' : ''}>🏛️ All-Time Klasikler (Milli Maç, Dünya Kupası, ŞL, Şampiyonluk)</option>
-              <option value="europe_25" ${state.editorPack === 'europe_25' ? 'selected' : ''}>🌟 Güncel 2025/26 Avrupa (ŞL Asist/G+A, Avrupa Ligi, 2025 Lig)</option>
-              <option value="superlig" ${state.editorPack === 'superlig' ? 'selected' : ''}>🇹🇷 Süper Lig Özel (Maç, Gol, Penaltı)</option>
-              <option value="challenge" ${state.editorPack === 'challenge' ? 'selected' : ''}>🔥 Zor / Sürpriz (Alt Ligler, Forma No, Emekli Gol, Kart, Kaptanlık)</option>
+              <option value="all" ${state.editorPack === 'all' ? 'selected' : ''}>🎲 Tam Sürpriz (Tüm ${scenarios.length} Senaryo)</option>
+              <option value="all_time" ${state.editorPack === 'all_time' ? 'selected' : ''}>🏛️ All-Time Klasikler (Milli Maç/Gol, Lig, Kıtasal, Şampiyonluk)</option>
+              ${scenarios.some(s => s.pack === 'europe_25') ? `<option value="europe_25" ${state.editorPack === 'europe_25' ? 'selected' : ''}>🌟 Güncel 2025/26 Avrupa (ŞL Asist/G+A, Avrupa Ligi)</option>` : ''}
+              <option value="superlig" ${state.editorPack === 'superlig' ? 'selected' : ''}>🇹🇷 Süper Lig Özel (Maç &amp; Gol)</option>
+              <option value="challenge" ${state.editorPack === 'challenge' ? 'selected' : ''}>🔥 Zor / Sürpriz (Alt Ligler, Emekli Milli Gol, Kulüp Sayısı)</option>
             </select>
           </div>
           <div>
