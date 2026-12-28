@@ -1864,9 +1864,26 @@ async function init() {
     showToast('Sunucu meta verisi alınamadı.', 'error');
   }
 
-  // Check ?room=XXXX query param first
-  const urlRoom = new URLSearchParams(location.search).get('room');
-  if (urlRoom) {
+  // Check ?room=XXXX (& optional direct seat ?token=...&idx=N or ?hotseat=1)
+  const params = new URLSearchParams(location.search);
+  const urlRoom = params.get('room');
+  const urlToken = params.get('token');
+  const urlIdx = params.get('idx');
+  if (urlRoom && (urlToken || params.get('hotseat') === '1')) {
+    try {
+      state.token = urlToken || null;
+      const res = await api(`/api/rooms/${urlRoom.toUpperCase()}`);
+      state.roomCode = res.state.code;
+      state.playerIdx = urlIdx !== null ? Number(urlIdx) : null;
+      state.game = res.state;
+      saveSession();
+      connectSSE(state.roomCode);
+      history.replaceState(null, '', '/');
+    } catch (e) {
+      showToast(e.message || 'Odaya bağlanılamadı.', 'error');
+      state.landingTab = 'join_room';
+    }
+  } else if (urlRoom) {
     state.landingTab = 'join_room';
   } else {
     // Try restoring saved session
