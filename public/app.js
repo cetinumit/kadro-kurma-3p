@@ -781,7 +781,7 @@ function renderClubResultsMarkup(g) {
     return `<div class="muted" style="margin-top:12px;">⏳ Kulüpler aranıyor...</div>`;
   }
   const hint = (!isPresetComp && !state.clubQuery)
-    ? `<div class="small muted" style="margin-top:8px;">💡 İpucu: İstediğin kulübün adını yaz (388 kulüp anında çıkar!). Diziliş ve istatistik sorusu tüm kulüpler seçilince açılacak!</div>`
+    ? `<div class="small muted" style="margin-top:8px;">💡 İpucu: İstediğin kulübün adını yaz (841 Transfermarkt kulübü anında çıkar!). Diziliş ve istatistik sorusu tüm kulüpler seçilince açılacak!</div>`
     : '';
   const listHtml = displayClubs.length ? `
     <div class="search-results-grid">

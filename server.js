@@ -6,7 +6,7 @@ const os = require('os');
 const { URL } = require('url');
 
 const { FORMATIONS, getActiveScenarios, COMP_DATA, CLUB_CONSTRAINTS, ERA_RULES } = require('./lib/scenarios');
-const { searchClubs, searchPlayers, diagTransfermarkt } = require('./lib/transfermarkt');
+const { searchClubs, searchPlayers, diagTransfermarkt, getTmDbMeta } = require('./lib/transfermarkt');
 const engine = require('./lib/gameEngine');
 
 const PORT = Number(process.env.PORT || 3456);
@@ -95,6 +95,7 @@ const server = http.createServer(async (req, res) => {
         },
         lanUrls: getLanIps().map(ip => `http://${ip}:${PORT}`),
         port: PORT,
+        tmDb: getTmDbMeta(),
       });
     }
 
